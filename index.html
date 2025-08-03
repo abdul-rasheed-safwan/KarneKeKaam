@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KarneKeKaam</title>
+    <style>
+        *{
+            padding: 0px;
+            margin: 0px;
+            font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+        }
+        .title{
+            margin: 1rem;
+            padding: 1rem;
+            border: 1px solid gray;
+            background-color: #d0d0d0;
+            border-radius: 25px;
+            text-align: center;
+        }
+        .content{
+            display: flex;
+            text-align: center;
+            flex-direction: column;
+            margin: auto;
+            gap: 1rem;
+            max-width: 450px;
+        }
+        .form{
+            /* display: flex; */
+            /* text-align: center; */
+            margin: auto;
+            padding: 1rem;
+            background-color: lavender;
+            border-radius: 25px;
+        }
+        .finput{
+            margin: 1rem ;
+            text-align: right;
+        }
+        .finput input{
+            padding: 1rem;
+            background-color: #d0d0d0;
+            border: 1px solid black;
+            border-radius: 25px;
+        }
+        .finput label{
+            font-size:large;
+        }
+        .submit{
+            background-color: rgb(46, 251, 46);
+            padding: 1rem;
+            margin: 2px;
+            border: none;
+            border-radius: 25px;
+
+        }
+        .submit:hover{
+            background-color: limegreen;
+        }
+        .todo{
+            margin: auto;
+            padding: 1rem;
+            background-color: lavender;
+            border-radius: 25px;
+            width: 100%;
+        }
+        .taskList{
+            display: flex;
+            flex-direction: column;
+            margin: 1rem;
+            gap: 2rem;
+        }
+        .task{
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">
+        <h1>Karne Ka Kaam</h1>
+    </div>
+
+    <div class="content">
+        <div class="form">
+            <form action="" id="taskAddForm">
+                <div class="finput">
+                    <label for="taskTitle">Task: </label>
+                    <input type="text" name="taskTitle" id="taskTitle" placeholder="Enter task name" required>
+                </div>
+
+                <div class="finput">
+                    <label for="taskDescription">Description: </label>
+                    <input type="text" name="taskDescription" id="taskDescription" placeholder="Enter task description" required>
+                </div>
+
+                <div class="finput">
+                    <label for="taskDeadline">Deadline: </label>
+                    <input type="datetime-local" name="taskDeadline" id="taskDeadline" placeholder="Enter task deadline" required>
+                </div>
+                
+                <button type="submit" class="submit" >ADD TASK</button>
+            </form>
+        </div>
+
+        <div class="todo">
+            <h3>To-Do list</h3>
+            <hr style="margin: 10px 0px ;">
+            <div class="taskList" id="taskList">
+                <div class="task">
+                <div>id</div> 
+                <div>title</div> 
+                <div>description</div> 
+                <div>deadline</div></div>
+            </div>
+        </div>
+
+        <div class="form">
+            <form action="" id="taskDeleteForm">
+                <div class="finput">
+                    <label for="taskid">Task ID: </label>
+                    <input type="text" name="taskid" id="taskid" placeholder="Enter task ID" required>
+                </div>
+
+                <!-- <div class="finput">
+                    <label for="taskDescription">Description: </label>
+                    <input type="text" name="taskDescription" id="taskDescription" placeholder="Enter task description" required>
+                </div>
+
+                <div class="finput">
+                    <label for="taskDeadline">Deadline: </label>
+                    <input type="datetime-local" name="taskDeadline" id="taskDeadline" placeholder="Enter task deadline" required>
+                </div> -->
+                
+                <button type="submit" class="submit" >DELETE TASK</button>
+            </form>
+        </div>
+
+        <div class="form">
+            <form action="" id="taskUpdateForm">
+                <div class="finput">
+                    <label for="taskidUpdate">Task ID: </label>
+                    <input type="text" name="taskidUpdate" id="taskidUpdate" placeholder="Enter task ID" required>
+                </div>
+
+                <div class="finput">
+                    <label for="taskTitleUpdate">Title: </label>
+                    <input type="text" name="taskTitleUpdate" id="taskTitleUpdate" placeholder="Enter task Title" >
+                </div>
+
+                <div class="finput">
+                    <label for="taskDescriptionUpdate">Description: </label>
+                    <input type="text" name="taskDescriptionUpdate" id="taskDescriptionUpdate" placeholder="Enter task description" >
+                </div>
+
+                <div class="finput">
+                    <label for="taskDeadlineUpdate">Deadline: </label>
+                    <input type="datetime-local" name="taskDeadlineUpdate" id="taskDeadlineUpdate" placeholder="Enter task deadline" >
+                </div>
+                
+                <button type="submit" class="submit" >EDIT TASK</button>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        
+        const taskTitle = document.getElementById("taskTitle")
+        const taskDescription = document.getElementById("taskDescription")
+        const taskDeadline = document.getElementById("taskDeadline")
+        const taskAddForm = document.getElementById("taskAddForm")
+        const taskList = document.getElementById("taskList")
+        
+        init = localStorage.getItem("tasks")
+        if(!init){
+            localStorage.setItem("tasks",JSON.stringify([]))
+        }
+        else{
+            displayTasks(JSON.parse(init))
+        }
+        
+        var idCount=localStorage.getItem("idCount");
+        if(!idCount){
+            localStorage.setItem("idCount",1);
+        }
+
+        function tasksListEmpty(list){
+            if(list == "[]"){
+                return true
+            }
+            return false
+            
+        }
+        
+        taskAddForm.addEventListener("submit",(e)=>{
+            if(taskTitle.value && taskDescription.value && taskDeadline.value){
+                e.preventDefault()
+
+                idCount = parseInt(localStorage.getItem("idCount")); 
+
+                taskList.innerHTML += `<div class="task"> <div>${idCount}</div> <div>${taskTitle.value}</div> <div>${taskDescription.value}</div> <div>${taskDeadline.value}</div></div>`
+                
+                currTask = {"id":idCount, "title":taskTitle.value , "description":taskDescription.value, "date":Date(), "deadline":taskDeadline.value}
+
+                d = JSON.parse(localStorage.getItem("tasks"))
+                d.push(currTask)
+                idCount++;
+                
+                localStorage.setItem("idCount",idCount)
+                localStorage.setItem("tasks",JSON.stringify(d))
+
+                console.log(d)
+
+                taskAddForm.reset()
+            }
+
+        })
+
+        function displayTasks(d){
+            taskList.innerHTML = `<div class="task">
+                <div>id</div> 
+                <div>title</div> 
+                <div>description</div> 
+                <div>deadline</div></div>`
+            d.forEach(element => {
+                taskList.innerHTML+=`<div class="task"><div>${element.id}</div> <div>${element.title}</div> <div>${element.description}</div> <div>${element.deadline}</div></div>`
+            });
+        }
+
+        d = localStorage.getItem("tasks")
+        
+        console.log(JSON.parse(d))
+
+
+        const taskDeleteForm = document.getElementById("taskDeleteForm")
+        const taskid = document.getElementById("taskid")
+        taskDeleteForm.addEventListener("submit",(e)=>{
+            
+            if(taskid.value){
+                e.preventDefault()
+
+                var tasks = localStorage.getItem("tasks")
+
+                if(tasksListEmpty(tasks)){
+                    alert("No task created yet")
+                }
+                else{
+                    tasks = JSON.parse(tasks)
+                    var l=tasks.length
+                    var found = null
+                    for(var i=0;i<l;i++){
+                        
+                        if(tasks[i]["id"]==taskid.value){
+                            found=i
+                            break
+                        }
+                    }
+                    if(found == null){
+                        alert(`no task with ${taskid.value} ID exist`)
+                    }
+                    else{
+                        tasks.splice(found,1)
+                        localStorage.setItem("tasks", JSON.stringify(tasks))
+                        displayTasks(tasks)
+                        console.log("updated list : ",tasks)
+                        alert("Task deleted successfully")
+                    }
+                }
+                taskDeleteForm.reset()
+            }
+        })
+
+        const taskUpdateForm = document.getElementById("taskUpdateForm")
+        const taskidUpdate = document.getElementById("taskidUpdate")
+        const taskTitleUpdate = document.getElementById("taskTitleUpdate")
+        const taskDescriptionUpdate = document.getElementById("taskDescriptionUpdate")
+        const taskDeadlineUpdate = document.getElementById("taskDeadlineUpdate")
+
+        taskUpdateForm.addEventListener("submit",(e)=>{
+            e.preventDefault()
+            if(taskidUpdate.value && (taskTitleUpdate.value || taskDescriptionUpdate.value || taskDeadlineUpdate.value)){
+                
+                var tasks = localStorage.getItem("tasks")
+                if(tasksListEmpty(tasks)){
+                    alert("No task created yet")
+                }
+                else{
+                    tasks = JSON.parse(tasks)
+                    var l=tasks.length
+                    var found = null
+                    for(var i=0;i<l;i++){
+                        
+                        if(tasks[i]["id"]==taskidUpdate.value){
+
+                            found = i
+
+                            if(taskTitleUpdate.value){
+                            tasks[i]["title"] = taskTitleUpdate.value
+                            }
+                            if(taskDescriptionUpdate.value){
+                                tasks[i]["description"] = taskDescriptionUpdate.value
+                            }
+                            if(taskDeadlineUpdate.value){
+                                tasks[i]["deadline"] = taskDeadlineUpdate.value
+                            }
+
+                            localStorage.setItem("tasks", JSON.stringify(tasks))
+
+                            console.log("Updated values: ",tasks)
+                            displayTasks(tasks)
+                            alert("Update successful!!!")
+                            break
+                        }
+                    }
+                    if(found == null){
+                        alert(`Task with ID: ${taskidUpdate.value} does not exist`)
+                    }
+                }
+                taskUpdateForm.reset()
+            }
+            else{
+                alert("Enter values for edit")
+            }
+        })
+        
+        
+    </script>
+</body>
+</html>
